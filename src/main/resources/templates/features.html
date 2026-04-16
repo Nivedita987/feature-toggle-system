@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feature Toggle Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background:#0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #dc2626;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #16a34a;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        body.light {
+            background: #f8fafc;
+            /* color: #0f172a; */
+            color: white;
+            
+        }
+
+        body.dark {
+            background: #020617;
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body class="light">
+
+<div class="card">
+    <h2>Feature Toggle</h2>
+
+    <div class="row">
+        <span>Dark Mode</span>
+
+        <label class="switch">
+            <input type="checkbox" id="toggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="status" id="status">Status: OFF</div>
+</div>
+
+<script>
+    const toggle = document.getElementById("toggle");
+    const statusText = document.getElementById("status");
+    const featureKey = "dark-mode";
+
+    // APPLY THEME
+    function applyTheme(enabled) {
+        document.body.classList.remove("light", "dark");
+        document.body.classList.add(enabled ? "dark" : "light");
+
+        statusText.textContent = "Status: " + (enabled ? "ON" : "OFF");
+        statusText.style.color = enabled ? "#22c55e" : "#ef4444";
+    }
+
+    // LOAD feature state from backend
+    fetch(`/feature/${featureKey}`)
+        .then(res => res.json())
+        .then(enabled => {
+            toggle.checked = enabled;
+            applyTheme(enabled);
+        });
+
+    // TOGGLE feature
+    toggle.addEventListener("change", () => {
+        const enabled = toggle.checked;
+
+        fetch(`/feature/${featureKey}/toggle?enabled=${enabled}`)
+            .then(res => res.json())
+            .then(() => {
+                applyTheme(enabled);
+            });
+    });
+</script>
+
+
+</body>
+</html>
